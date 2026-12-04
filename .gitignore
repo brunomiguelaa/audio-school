@@ -1,0 +1,21 @@
+# Variáveis de ambiente e credenciais locais
+.env
+.env.local
+.env.*.local
+public/js/env.js
+
+# Dependências e cache
+node_modules/
+.firebase/
+
+# Logs
+*.log
+npm-debug.log*
+firebase-debug.log*
+firestore-debug.log*
+
+# Arquivos do sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

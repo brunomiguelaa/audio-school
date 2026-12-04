@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AudioSchool — Player de Som Automatizado 24h</title>
+  <meta name="description" content="Plataforma web de agendamento e reprodução automatizada de sinais sonoros e áudios institucionais em tempo real.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- CSS Design System -->
+  <link rel="stylesheet" href="css/core.css">
+  <link rel="stylesheet" href="css/player.css">
+</head>
+<body>
+
+  <!-- Modal Obrigatório de Desbloqueio de Autoplay -->
+  <div id="unlockModal" class="unlock-modal-overlay">
+    <div class="unlock-box">
+      <div class="unlock-icon-pulse">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+      </div>
+      <h2 class="unlock-title">Ativar Sistema de Som</h2>
+      <p class="unlock-desc">
+        Os navegadores exigem uma interação inicial para permitir a reprodução automática de áudio nos horários agendados. 
+        Clique no botão abaixo para desbloquear o sistema de som e ativar a proteção contra suspensão de tela.
+      </p>
+      <button id="btnUnlockSystem" class="btn btn-primary btn-lg" style="width: 100%;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        Iniciar Sistema de Som
+      </button>
+    </div>
+  </div>
+
+  <!-- Header Superior -->
+  <header class="site-header">
+    <div class="container">
+      <div class="brand-logo">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 10v3"></path>
+            <path d="M6 6v11"></path>
+            <path d="M10 3v18"></path>
+            <path d="M14 8v7"></path>
+            <path d="M18 5v13"></path>
+            <path d="M22 10v3"></path>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>AudioSchool</span>
+          <span class="brand-subtitle">Unidade Demo • Player 24h</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 1rem;">
+        <span id="dbStatusBadge" class="badge badge-muted">Conectando...</span>
+        <a href="admin.html" class="btn btn-secondary btn-sm" id="navAdminLink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+          </svg>
+          Painel Admin
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal do Player -->
+  <main class="container player-layout">
+    <div class="player-grid">
+      
+      <!-- Coluna Esquerda: Relógio Master, Status e Próximo Toque -->
+      <div class="glass-panel-glow master-clock-panel">
+        
+        <div id="clockDate" class="clock-date-badge">Carregando data...</div>
+        
+        <!-- Relógio Digital Principal -->
+        <div class="digital-clock-display" aria-label="Relógio do Sistema">
+          <span id="clockHours">00</span>
+          <span class="clock-colon">:</span>
+          <span id="clockMinutes">00</span>
+          <span class="clock-seconds" id="clockSeconds">00</span>
+        </div>
+
+        <!-- Badges de Status -->
+        <div class="system-status-container">
+          <span id="systemStatusBadge" class="badge badge-live">
+            <span class="badge-pulse"></span> AGUARDANDO ATIVAÇÃO
+          </span>
+        </div>
+
+        <!-- Card de Próximo Evento / Contagem Regressiva -->
+        <div class="next-event-banner">
+          <div class="next-event-info">
+            <span class="next-event-label">Próximo Sinal Programado</span>
+            <div id="nextEventTitle" class="next-event-title">Calculando...</div>
+            <div id="nextEventTime" class="next-event-time">--:--</div>
+          </div>
+          <div class="next-event-countdown">
+            <span class="next-event-label">Tempo Restante</span>
+            <div id="countdownDigits" class="countdown-digits">--:--</div>
+            <span class="countdown-subtext">disparo automático</span>
+          </div>
+        </div>
+
+        <!-- Visualizador de Áudio e Controles -->
+        <div class="visualizer-wrapper">
+          <div class="visualizer-header">
+            <span>Monitor de Áudio das Caixas</span>
+            <span class="live-indicator">● Web Audio API</span>
+          </div>
+          <canvas id="audioVisualizer" width="500" height="64"></canvas>
+          
+          <div class="player-controls-strip">
+            <!-- Controle de Volume Ampliado -->
+            <div class="volume-control-box" style="flex: 1; max-width: 320px; display: flex; align-items: center; gap: 0.75rem;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color: var(--accent-emerald); flex-shrink: 0;">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; color: #fff;">
+                  <span>Volume Geral</span>
+                  <span id="volumePercentText" style="color: var(--accent-emerald); font-family: var(--font-mono);">100%</span>
+                </div>
+                <input type="range" id="volumeSlider" class="volume-slider-large" min="0" max="1" step="0.01" value="1" title="Ajustar Volume das Caixas de Som">
+              </div>
+            </div>
+
+            <!-- Botão de Parar Áudio Imediatamente -->
+            <div>
+              <button id="btnStopAudio" class="btn btn-danger btn-lg" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 800; padding: 0.65rem 1.25rem;" title="Interromper imediatamente qualquer música ou som em execução">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+                Parar Áudio
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Coluna Direita: Grade do Dia Atual -->
+      <div class="glass-panel schedule-list-panel">
+        <div class="panel-title-bar">
+          <div>
+            <h3 id="playerTodayTitle">Grade de Hoje</h3>
+            <p id="playerTodaySubtitle" style="font-size: 0.82rem; color: var(--text-muted);">Horários agendados para execução neste computador</p>
+          </div>
+          <span id="playerDayBadge" class="badge badge-primary">Hoje</span>
+        </div>
+
+        <div id="todayScheduleList" class="schedule-timeline">
+          <div style="text-align:center; padding: 2rem; color: var(--text-muted);">
+            Sincronizando com o Firebase...
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Barra Inferior de Histórico / Diagnóstico -->
+    <div class="glass-panel logs-strip">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="live-indicator"><span class="badge-pulse"></span> LOGS DO SISTEMA</span>
+        <span>• Registro de execuções de hoje:</span>
+      </div>
+      <div id="recentLogsList" style="display:flex; flex-direction:column; gap:2px; flex:1; margin-left: 1rem; font-family: var(--font-mono); font-size: 0.78rem;">
+        <div class="log-entry">Sistema iniciado. Aguardando sincronização com a nuvem...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Variáveis de Ambiente Locais (gerado via `npm run build:env`, ignorado no Git) -->
+  <script src="js/env.js"></script>
+
+  <!-- Módulos JavaScript (ES6 Modules) -->
+  <script type="module" src="js/firebase-config.js"></script>
+  <script type="module" src="js/audio-engine.js"></script>
+  <script type="module" src="js/player.js"></script>
+</body>
+</html>

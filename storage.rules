@@ -1,0 +1,12 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Pasta de áudios escolares
+    // Leitura pública para stream/download no Player
+    // Upload e deleção apenas para administradores autenticados
+    match /audios/{allPaths=**} {
+      allow read: if true;
+      allow write, delete: if request.auth != null;
+    }
+  }
+}

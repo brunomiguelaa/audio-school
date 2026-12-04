@@ -1,0 +1,16 @@
+{
+  "name": "audioschool",
+  "version": "1.0.0",
+  "description": "Sistema web de automação e agendamento de sinais sonoros e músicas institucionais em tempo real via Firebase.",
+  "private": true,
+  "scripts": {
+    "build:env": "node scripts/generate-env.js",
+    "env": "node scripts/generate-env.js",
+    "start": "npx --yes serve public -l 5000",
+    "dev": "npm run build:env && npx --yes serve public -l 5000",
+    "deploy": "npm run build:env && npx firebase-tools deploy"
+  },
+  "dependencies": {
+    "firebase": "^12.18.0"
+  }
+}
